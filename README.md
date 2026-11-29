@@ -283,13 +283,25 @@ backend/
 web/
   src/app/         sayfalar (+ api/ route handler'ları), src/components, src/lib
   e2e/             Playwright testleri (playwright.config.ts kökte)
-docs/              ADIM_ADIM_ANLATIM.md, WIREFRAME.md, wireframes/*.svg, erd.dbml
+docs/              ADIM_ADIM_ANLATIM.md, WIREFRAME.md, DEPLOY_REHBERI.md, wireframes/*.svg, erd.dbml
 deploy/nginx/      default.conf (ters vekil + SSL örneği)
 .github/workflows/ ci.yml
 docker-compose.yml, docker-compose.prod.yml
 ```
 
-Dokümanlar: [docs/ADIM_ADIM_ANLATIM.md](docs/ADIM_ADIM_ANLATIM.md) (sade anlatım + video akışı), [docs/WIREFRAME.md](docs/WIREFRAME.md) (ekran taslakları + kullanıcı akışı), [docs/erd.dbml](docs/erd.dbml) (ER diyagramı, dbdiagram.io).
+Dokümanlar: [docs/ADIM_ADIM_ANLATIM.md](docs/ADIM_ADIM_ANLATIM.md) (sade anlatım + video akışı), [docs/WIREFRAME.md](docs/WIREFRAME.md) (ekran taslakları + kullanıcı akışı), [docs/DEPLOY_REHBERI.md](docs/DEPLOY_REHBERI.md) (VPS/Render + Nginx/SSL, yönetilen PostgreSQL + yedek, Vercel CI/CD, üretim `.env` listesi, duman testi), [docs/erd.dbml](docs/erd.dbml) (ER diyagramı, dbdiagram.io).
+
+## Hocanın 7 başlığı ile eşleme
+
+| # | Başlık | Bu projede | Nerede? |
+| --- | --- | --- | --- |
+| 1 | Discovery | Problem (şubeler arası stok karışıyor), roller; **web** odaklı kullanıcı (veri girişi ve yönetim) | `docs/ADIM_ADIM_ANLATIM.md` Bölüm 1 |
+| 2 | PRD (+ wireframe) | Rol matrisi, iş kuralları; 6 ekranlık SVG wireframe + kullanıcı akışı (mermaid). Figma yerine elle çizilmiş SVG | Bu README, `docs/WIREFRAME.md`, `docs/wireframes/` |
+| 3 | DB / Mimari (+ S3) | PostgreSQL + Prisma, ERD, indeksler, katmanlı mimari. **S3: yapılmadı** (aşağıda) | `docs/erd.dbml`, `backend/prisma/` |
+| 4 | Backend | NestJS, JWT access/refresh, roller, throttler, Swagger, birim + e2e + curl testleri, Sentry iskeleti | `backend/` |
+| 5 | Client | Next.js web (Tailwind, React Query, httpOnly cookie). **HeroUI: yapılmadı**; mobil: yapılmadı (aşağıda) | `web/` |
+| 6 | Entegrasyon / E2E | Cookie + proxy + token yenileme, CORS, rate limit, **Playwright** (10 senaryo) | `web/e2e/`, "E2E testleri" |
+| 7 | Deploy | Dockerfile'lar, compose, **Nginx + SSL örneği**, **GitHub Actions CI**, Sentry; **rehber:** VPS/Render, yönetilen DB + yedek, Vercel CI/CD, `.env` listesi, duman testi | `docs/DEPLOY_REHBERI.md`, `deploy/`, `.github/workflows/ci.yml` |
 
 ## Yapılmayanlar (dürüst liste)
 
@@ -297,6 +309,7 @@ Dokümanlar: [docs/ADIM_ADIM_ANLATIM.md](docs/ADIM_ADIM_ANLATIM.md) (sade anlat�
 | --- | --- | --- |
 | S3 / nesne depolama | Yapılmadı | Depo projesinde dosya/resim yükleme ihtiyacı yok (ürünlerde görsel alanı yok); kullanılmayacak bir bağımlılık eklemek gereksiz karmaşıklık olurdu. Görsel yükleme istenirse eklenir. |
 | HeroUI | Yapılmadı | Arayüz Tailwind CSS 4 ile kendi küçük bileşenlerimizle (`web/src/components/ui.tsx`) yazıldı; ek kütüphane gerekmedi. |
-| Yönetilen veritabanı (Neon, Supabase, RDS...) | Yapılmadı | Hesap/ücret/dış hizmet gerektirir ve bu ortamda bağlanılamaz. Uygulama yalnızca `DATABASE_URL` ister; yönetilen bir PostgreSQL adresi verilince çalışır. |
-| Vercel CI/CD | Yapılmadı | Vercel hesabı ve dış hizmete erişim gerekir. Onun yerine GitHub Actions CI ve Docker/Nginx yayın örneği yazıldı. |
-| Mobil uygulama | Yapılmadı | Kapsam dışı; web arayüzü mobil uyumlu (responsive) yapıldı. |
+| Yönetilen veritabanı (Neon, Supabase, RDS...) | Yapılmadı (fiilen kurulmadı) | Hesap/ücret/dış hizmet gerektirir ve bu ortamda bağlanılamaz. Uygulama yalnızca `DATABASE_URL` ister; yönetilen bir PostgreSQL adresi verilince çalışır. Adım adım kurulum ve `pg_dump` yedek örneği [docs/DEPLOY_REHBERI.md](docs/DEPLOY_REHBERI.md) içinde **yazıldı, uygulanmadı**. |
+| Vercel CI/CD | Yapılmadı (hesap açılmadı) | Vercel hesabı ve dış hizmete erişim gerekir. Kurulum adımları rehberde yazılı; onun yerine denenebilen GitHub Actions CI ve Docker/Nginx yayın örneği hazırlandı. |
+| Gerçek yayın (canlı sunucu, alan adı, SSL) | Yapılmadı | Kiralık sunucu, alan adı ve hesap gerekir; bu ortamda yok. Nginx ayarı `nginx -t` ve yerel vekil denemesiyle sınandı, canlıda denenmedi. |
+| Mobil uygulama (Expo, EAS Build) | Yapılmadı | Okul şartnamesine göre bu proje **web** projesidir; mobil uygulama Proje 2'dedir (EAS adımları orada yazılı). Web arayüzü mobil uyumlu (responsive) yapıldı. |

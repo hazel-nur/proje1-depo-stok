@@ -79,7 +79,7 @@ Programı kullanan insanların **rolleri** var. Herkes her şeyi yapamaz:
 | 4 | **Backend** | NestJS API: auth, roller, tüm modüller, transaction, testler, Swagger. **Yeni:** isteğe bağlı Sentry hata izleme (varsayılan kapalı) | Bölüm 4, Bölüm 8 |
 | 5 | **Client** | Next.js arayüzü: giriş, menü, sayfalar, Admin paneli. **Yeni:** Playwright ile tarayıcı (E2E) testleri | Bölüm 5, Bölüm 8 |
 | 6 | **Integration** (entegrasyon) | Frontend ile backend'in güvenle konuşması: cookie oturumu, proxy, token yenileme | Bölüm 6 |
-| 7 | **Deploy** (yayına alma) | Docker, docker-compose, ortam değişkenleri. **Yeni:** GitHub Actions CI, Nginx ters vekil + SSL örneği, `docker-compose.prod.yml` | Bölüm 7, Bölüm 8 |
+| 7 | **Deploy** (yayına alma) | Docker, docker-compose, ortam değişkenleri. **Yeni:** GitHub Actions CI, Nginx ters vekil + SSL örneği, `docker-compose.prod.yml`; **`docs/DEPLOY_REHBERI.md`:** VPS/Render'a Docker ile kurulum, yönetilen PostgreSQL + `pg_dump` yedek, Vercel CI/CD, üretim `.env` listesi, duman testi (hepsi **yazıldı, canlıda uygulanmadı**) | Bölüm 7, Bölüm 8, `docs/DEPLOY_REHBERI.md` |
 
 ### Hocanın yol haritasında yapılmayanlar (dürüstçe)
 
@@ -87,11 +87,12 @@ Programı kullanan insanların **rolleri** var. Herkes her şeyi yapamaz:
 | --- | --- | --- |
 | S3 / nesne depolama | **Yapılmadı** | S3, dosya/resim saklamak içindir. Depo projesinde kullanıcıdan dosya yüklemesi yok (ürünlerde resim alanı yok). İhtiyaç olmayan şeyi eklemek projeyi gereksiz karmaşık yapardı. |
 | HeroUI | **Yapılmadı** | Hazır bir arayüz kütüphanesi. Biz Tailwind CSS ile kendi küçük bileşenlerimizi yazdık, ek kütüphane gerekmedi. |
-| Yönetilen veritabanı (Neon, Supabase...) | **Yapılmadı** | Dış hizmet, hesap ve gerekirse ücret ister; burada bağlanılamaz. Program sadece `DATABASE_URL` adresi ister, yönetilen bir PostgreSQL adresi verilirse çalışır. |
-| Vercel CI/CD | **Yapılmadı** | Vercel hesabı gerekir. Yerine GitHub Actions CI ve Docker + Nginx yayın örneği yazıldı. |
-| Mobil uygulama | **Yapılmadı** | Kapsam dışı. Web arayüzü telefonda da rahat kullanılsın diye mobil uyumlu yapıldı. |
+| Yönetilen veritabanı (Neon, Supabase...) | **Yapılmadı** (fiilen kurulmadı) | Dış hizmet, hesap ve gerekirse ücret ister; burada bağlanılamaz. Program sadece `DATABASE_URL` adresi ister, yönetilen bir PostgreSQL adresi verilirse çalışır. Kurulum ve yedek adımları `docs/DEPLOY_REHBERI.md` içinde yazıldı. |
+| Vercel CI/CD | **Yapılmadı** (hesap açılmadı) | Vercel hesabı gerekir. Adımlar `docs/DEPLOY_REHBERI.md` Bölüm C'de yazıldı; denenebilen kısım olarak GitHub Actions CI ve Docker + Nginx yayın örneği hazırlandı. |
+| Gerçek yayın (canlı sunucu, alan adı, SSL) | **Yapılmadı** | Kiralık sunucu ve alan adı gerekir; burada yok. Rehber yazıldı, Nginx ayarı sadece `nginx -t` ve yerel vekille denendi. |
+| Mobil uygulama (Expo / EAS Build) | **Yapılmadı** | Okul şartnamesine göre Proje 1 **web** projesidir; mobil uygulama Proje 2'dedir. Web arayüzü telefonda da rahat kullanılsın diye mobil uyumlu yapıldı. |
 
-Ayrıca yazılıp **denenemeyenler:** Docker imajları ve `docker-compose.prod.yml` (bu ortamda Docker yok), GitHub Actions akışı (GitHub'da çalıştırılamadı), gerçek Sentry hesabı.
+Ayrıca yazılıp **denenemeyenler:** Docker imajları ve `docker-compose.prod.yml` (bu ortamda Docker yok), GitHub Actions akışı (GitHub'da çalıştırılamadı), gerçek Sentry hesabı, `docs/DEPLOY_REHBERI.md` içindeki adımların hiçbiri (gerçek sunucu/hesap yok).
 
 ---
 
@@ -308,6 +309,12 @@ SSL (https) için Let's Encrypt örneği yorum satırı olarak durur. Nginx arka
 **Nasıl?** `SENTRY_DSN` ortam değişkeni verilirse açılır; verilmezse tamamen kapalıdır (hiçbir şey yüklenmez, hiçbir veri gitmez).
 Backend'de sadece 5xx (sunucu) hataları gönderilir. Açma adımları kök README'de.
 **Dürüst durum:** Gerçek bir Sentry hesabıyla denenmedi; kapalı ve sahte DSN'li açılış denendi.
+
+### 8.6 Deploy rehberi
+
+**NE?** `docs/DEPLOY_REHBERI.md`: çok basit anlatımla (her adımda NE ve NEDEN) backend'i VPS/Render'a Docker ile kurma, Nginx + Let's Encrypt SSL, yönetilen PostgreSQL seçenekleri ve `DATABASE_URL` değiştirme, düzenli yedek (`pg_dump` + cron), web'i Vercel'e GitHub ile otomatik yayınlama, üretim `.env` kontrol listesi ve yayın sonrası duman testi listesi.
+**NEDEN?** Yol haritasının 7. başlığı yayına almayı da kapsıyor; hesap açamadığımız için fiilen yayınlanamayan kısımları, ileride kendi hesabınla adım adım uygulayabilmen için yazdık.
+**Dürüst durum:** Hiçbir gerçek hesap/anahtar yoktur (yer tutucular); adımlar canlıda **denenmedi**.
 
 ---
 
