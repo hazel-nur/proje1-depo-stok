@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { hatayiSentryyeGonder } from './sentry';
 
 const KODLAR: Record<number, string> = {
   400: 'BAD_REQUEST',
@@ -57,6 +58,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     } else {
       this.logger.error(exception);
     }
+
+    // Sadece sunucu hataları (5xx) Sentry'ye gider; 400/401/403/404 gibi istemci hataları gitmez
+    if (status >= 500) hatayiSentryyeGonder(exception);
 
     res.status(status).json({ error, code: code ?? KODLAR[status] ?? 'ERROR' });
   }
