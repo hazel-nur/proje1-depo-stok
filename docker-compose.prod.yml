@@ -2,7 +2,7 @@
 # postgres, backend ve web dışarıya port açmaz; sadece Docker'ın iç ağında birbirleriyle konuşur.
 #
 # Kullanım:
-#   cp .env.prod.example .env   (ya da değişkenleri ortama verin) ve değerleri DEĞİŞTİRİN
+#   Değişkenleri ortama verin (ya da bir .env dosyasına yazın) ve değerleri DEĞİŞTİRİN
 #   docker compose -f docker-compose.prod.yml up --build -d
 #   docker compose -f docker-compose.prod.yml exec backend npm run seed   (sadece ilk kurulumda, isteğe bağlı)
 #
