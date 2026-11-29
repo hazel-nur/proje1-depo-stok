@@ -73,13 +73,25 @@ Programı kullanan insanların **rolleri** var. Herkes her şeyi yapamaz:
 
 | # | Başlık | Bu projede karşılığı | Nerede? |
 | --- | --- | --- | --- |
-| 1 | **Discovery** (keşif) | Sorunun anlaşılması: çok şubeli işletmede stok karışıyor. Kullanıcılar ve rolleri belirlendi | Bölüm 1 |
+| 1 | **Discovery** (keşif) | Sorunun anlaşılması: çok şubeli işletmede stok karışıyor. Kullanıcılar ve rolleri belirlendi. **Yeni:** ekran taslakları (wireframe) ve kullanıcı akışı | Bölüm 1, `docs/WIREFRAME.md`, `docs/wireframes/` |
 | 2 | **PRD** (ürün gereksinimleri) | Hangi özellik, kim için, hangi kurallarla: rol matrisi ve iş kuralları | Bölüm 2, `README.md` |
 | 3 | **DB / Mimari** | Tablolar, ilişkiler (ERD), katmanlı mimari, Prisma, migration | Bölüm 3, `docs/erd.dbml` |
-| 4 | **Backend** | NestJS API: auth, roller, tüm modüller, transaction, testler, Swagger | Bölüm 4 |
-| 5 | **Client** | Next.js arayüzü: giriş, menü, sayfalar, Admin paneli | Bölüm 5 |
+| 4 | **Backend** | NestJS API: auth, roller, tüm modüller, transaction, testler, Swagger. **Yeni:** isteğe bağlı Sentry hata izleme (varsayılan kapalı) | Bölüm 4, Bölüm 8 |
+| 5 | **Client** | Next.js arayüzü: giriş, menü, sayfalar, Admin paneli. **Yeni:** Playwright ile tarayıcı (E2E) testleri | Bölüm 5, Bölüm 8 |
 | 6 | **Integration** (entegrasyon) | Frontend ile backend'in güvenle konuşması: cookie oturumu, proxy, token yenileme | Bölüm 6 |
-| 7 | **Deploy** (yayına alma) | Docker, docker-compose, ortam değişkenleri | Bölüm 7 |
+| 7 | **Deploy** (yayına alma) | Docker, docker-compose, ortam değişkenleri. **Yeni:** GitHub Actions CI, Nginx ters vekil + SSL örneği, `docker-compose.prod.yml` | Bölüm 7, Bölüm 8 |
+
+### Hocanın yol haritasında yapılmayanlar (dürüstçe)
+
+| Konu | Durum | Neden (basitçe) |
+| --- | --- | --- |
+| S3 / nesne depolama | **Yapılmadı** | S3, dosya/resim saklamak içindir. Depo projesinde kullanıcıdan dosya yüklemesi yok (ürünlerde resim alanı yok). İhtiyaç olmayan şeyi eklemek projeyi gereksiz karmaşık yapardı. |
+| HeroUI | **Yapılmadı** | Hazır bir arayüz kütüphanesi. Biz Tailwind CSS ile kendi küçük bileşenlerimizi yazdık, ek kütüphane gerekmedi. |
+| Yönetilen veritabanı (Neon, Supabase...) | **Yapılmadı** | Dış hizmet, hesap ve gerekirse ücret ister; burada bağlanılamaz. Program sadece `DATABASE_URL` adresi ister, yönetilen bir PostgreSQL adresi verilirse çalışır. |
+| Vercel CI/CD | **Yapılmadı** | Vercel hesabı gerekir. Yerine GitHub Actions CI ve Docker + Nginx yayın örneği yazıldı. |
+| Mobil uygulama | **Yapılmadı** | Kapsam dışı. Web arayüzü telefonda da rahat kullanılsın diye mobil uyumlu yapıldı. |
+
+Ayrıca yazılıp **denenemeyenler:** Docker imajları ve `docker-compose.prod.yml` (bu ortamda Docker yok), GitHub Actions akışı (GitHub'da çalıştırılamadı), gerçek Sentry hesabı.
 
 ---
 
@@ -214,6 +226,7 @@ Backend çalışırken `http://localhost:3000/api` adresi tüm uçları listeler
 - **Birim testleri (`npm test`):** Stok hareketi, transfer, satın alma, sayım, auth ve rol kontrolü; veritabanı olmadan, sahte (mock) parçalarla.
 - **e2e duman testi (`npm run test:e2e`):** Gerçek uygulama + gerçek veritabanı; ana akış çalışıyor mu?
 - **smoke.sh:** Çalışan sunucuya curl ile 70 kontrol: roller, onay akışları, soft/hard delete.
+- **Playwright E2E (`web/`, `npm run test:e2e`):** Gerçek tarayıcı açar, insan gibi tıklar (bkz. Bölüm 8).
 
 *Neden?* Bir şeyi değiştirince başka bir şeyin bozulmadığını anında görmek için.
 
@@ -257,6 +270,44 @@ Akış:
 
 **Dürüst durum:** Bu dosyalar yazıldı ama **Docker'ı olmayan bir ortamda**; yani imajlar derlenip çalıştırılamadı.
 Kendi bilgisayarında `docker compose up --build` ile denemen gerekir.
+
+---
+
+## 8. Sonradan eklenenler (yol haritası tamamlama)
+
+### 8.1 Playwright ile E2E testi
+
+**NE?** "E2E" uçtan uca demek. Playwright gerçek bir Chrome açar, sayfaya yazar, düğmelere basar; biz de "şu yazı görünmeli" diye kontrol ederiz.
+**Hangi senaryolar?** (1) Admin girişi → panel. (2) Depo Personeli menüde Admin Paneli'ni görmez. (3) Depo transfer talebi açar, Şube Yöneticisi onaylar.
+(4) Bir kaydı sil (soft) → Silinenler → geri al → tekrar sil → kalıcı sil. (5) Yetkisiz rol: "sadece Admin" uyarısı ve API'de 403; girişsiz kişi `/login`'e atılır.
+**NEDEN?** Birim testleri parçaları tek tek dener; E2E ise "ekran + backend + veritabanı birlikte çalışıyor mu?" sorusunu cevaplar.
+**Nasıl çalıştırılır?** Kök README'deki "E2E testleri" bölümü. `npx playwright install` gerekmez; bilgisayardaki Chrome kullanılır.
+
+### 8.2 CI (GitHub Actions)
+
+**NE?** `.github/workflows/ci.yml`. Kodu GitHub'a gönderince GitHub otomatik olarak derler, lint ve testleri çalıştırır (PostgreSQL ile).
+**NEDEN?** "Bende çalışıyordu" sorununu bitirir; bozuk kod fark edilmeden ana dala girmez.
+Playwright testleri yavaş olduğu için ayrı ve opsiyonel bir iş olarak yazıldı.
+**Dürüst durum:** Dosya yazıldı ve YAML'ı doğrulandı; ama GitHub'da çalıştırılamadı.
+
+### 8.3 Nginx ve üretim örneği
+
+**NE?** Nginx, internetten gelen isteği karşılayıp doğru programa ileten bir "kapı görevlisi"dir (ters vekil).
+`deploy/nginx/default.conf` ve `docker-compose.prod.yml`: dışarıya sadece nginx açılır; veritabanı, backend ve web içeride gizli kalır.
+SSL (https) için Let's Encrypt örneği yorum satırı olarak durur. Nginx arkasında `TRUST_PROXY=1` verilir; yoksa backend herkesi tek kişi sanar ve hız sınırı herkesi engelleyebilir.
+**Dürüst durum:** `nginx -t` ve yerel bir nginx ile vekil denemesi yapıldı; Docker olmadığı için compose dosyası çalıştırılamadı.
+
+### 8.4 Wireframe
+
+**NE?** Ekranların sade taslak çizimleri: giriş, panel, ürün listesi, transfer talebi, transfer onayı, silinenler. Kullanıcı akışı diyagramı da var.
+**Nerede?** `docs/WIREFRAME.md` ve `docs/wireframes/*.svg`.
+
+### 8.5 Sentry (hata izleme)
+
+**NE?** Uygulamada beklenmedik bir hata olunca bunu bir panelde toplayan hizmet.
+**Nasıl?** `SENTRY_DSN` ortam değişkeni verilirse açılır; verilmezse tamamen kapalıdır (hiçbir şey yüklenmez, hiçbir veri gitmez).
+Backend'de sadece 5xx (sunucu) hataları gönderilir. Açma adımları kök README'de.
+**Dürüst durum:** Gerçek bir Sentry hesabıyla denenmedi; kapalı ve sahte DSN'li açılış denendi.
 
 ---
 
