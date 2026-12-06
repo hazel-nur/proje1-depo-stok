@@ -16,6 +16,8 @@ export function useMe() {
   });
 }
 
+export type ActionRequest = { method: "post" | "patch" | "delete"; url: string; data?: unknown; ok?: string };
+
 export function useList<T = any>(url: string, enabled = true) {
   return useQuery({
     queryKey: [url],
@@ -30,7 +32,7 @@ export function useAction(invalidatePrefixes: string[]) {
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const m = useMutation({
-    mutationFn: async (a: { method: "post" | "patch" | "delete"; url: string; data?: unknown; ok?: string }) => {
+    mutationFn: async (a: ActionRequest) => {
       const r = await api.request({ method: a.method, url: a.url, data: a.data });
       return { data: r.data, ok: a.ok };
     },
@@ -48,7 +50,7 @@ export function useAction(invalidatePrefixes: string[]) {
     onError: (e) => setError(hataMesaji(e)),
   });
   return {
-    run: (a: { method: "post" | "patch" | "delete"; url: string; data?: unknown; ok?: string }) => m.mutateAsync(a).then(() => true, () => false),
+    run: (a: ActionRequest) => m.mutateAsync(a).then(() => true, () => false),
     pending: m.isPending,
     error,
     ok,
