@@ -13,7 +13,7 @@ stok sayımı, düşük stok uyarısı ve Admin paneli.
 | Güvenlik | `@nestjs/throttler`, ValidationPipe (whitelist), CORS, tek biçimli hata gövdesi `{ error, code }` |
 | API dokümanı | Swagger / OpenAPI (`/api`) |
 | Web | Next.js 16 (App Router), Tailwind CSS 4, React Query, axios; token'lar **httpOnly cookie**'de |
-| Test | Jest (birim, 33 test), Node test runner + supertest (e2e duman), `backend/scripts/smoke.sh` (curl, 70 kontrol), **Playwright** (web uçtan uca, 10 senaryo) |
+| Test | Jest (birim, 33 test), Node test runner + supertest (e2e duman), `backend/scripts/smoke.sh` (curl, 70 kontrol), **Playwright** (web uçtan uca, 12 senaryo) |
 | Yayın / altyapı | Docker, docker-compose, **Nginx** ters vekil örneği, **GitHub Actions CI**, isteğe bağlı **Sentry** hata izleme |
 
 **Mimari:** Katmanlı (`Controller → Service → Repository → DTO`) ve *Package by Feature* (her özellik kendi klasöründe).
@@ -91,7 +91,7 @@ Backend konteyneri açılışta `prisma migrate deploy` çalıştırır (Prisma'
 
 E2E = "uçtan uca": gerçek bir tarayıcı açılır, sanki bir insan gibi sayfada yazılır ve tıklanır. Testler `web/e2e/` klasöründedir.
 
-**Senaryolar (10 test):** Admin girişi → panel; yanlış şifre; Depo Personeli menüde "Admin Paneli"ni görmez; transfer talebi
+**Senaryolar (12 test):** Admin girişi → panel; yanlış şifre; Depo Personeli menüde "Admin Paneli"ni görmez; transfer talebi
 (Depo açar → Şube Yöneticisi onaylar) ve Depo'nun onaylayamaması; soft delete → Silinenler → geri al → kalıcı sil;
 yetkisiz rol (403 / "sadece Admin" uyarısı) ve girişsiz kullanıcının `/login`'e yönlenmesi.
 
@@ -257,7 +257,7 @@ cd web && npm run test:e2e     # Playwright (sunucular çalışırken; bkz. "E2E
 
 Yazıldığı ortamda **gerçekten çalıştırılıp geçenler:** backend `build`, `npm test` (33/33), `test:e2e` (6/6), `smoke.sh` (70/70,
 sunucu 3001'de), web `build`, web `lint`, tarayıcıda (headless Chrome) tüm sayfaların 4 rolle açılması + transfer onayı +
-Admin kullanıcı oluştur/rol değiştir/sil/geri al/kalıcı sil akışı (3100'de), standalone web çıktısı, **Playwright E2E (10/10)**, nginx `-t` + yerel nginx ile vekil denemesi, CI dosyasının YAML doğrulaması.
+Admin kullanıcı oluştur/rol değiştir/sil/geri al/kalıcı sil akışı (3100'de), standalone web çıktısı, **Playwright E2E (12/12)**, nginx `-t` + yerel nginx ile vekil denemesi, CI dosyasının YAML doğrulaması.
 
 **Yapılamayanlar / dikkat edilecekler:**
 - **Docker:** imaj build ve `docker compose up` (hem `docker-compose.yml` hem `docker-compose.prod.yml`) denenemedi (daemon yok).
@@ -300,7 +300,7 @@ Dokümanlar: [docs/ADIM_ADIM_ANLATIM.md](docs/ADIM_ADIM_ANLATIM.md) (sade anlat�
 | 3 | DB / Mimari (+ S3) | PostgreSQL + Prisma, ERD, indeksler, katmanlı mimari. **S3: yapılmadı** (aşağıda) | `docs/erd.dbml`, `backend/prisma/` |
 | 4 | Backend | NestJS, JWT access/refresh, roller, throttler, Swagger, birim + e2e + curl testleri, Sentry iskeleti | `backend/` |
 | 5 | Client | Next.js web (Tailwind, React Query, httpOnly cookie). **HeroUI: yapılmadı**; mobil: yapılmadı (aşağıda) | `web/` |
-| 6 | Entegrasyon / E2E | Cookie + proxy + token yenileme, CORS, rate limit, **Playwright** (10 senaryo) | `web/e2e/`, "E2E testleri" |
+| 6 | Entegrasyon / E2E | Cookie + proxy + token yenileme, CORS, rate limit, **Playwright** (12 senaryo) | `web/e2e/`, "E2E testleri" |
 | 7 | Deploy | Dockerfile'lar, compose, **Nginx + SSL örneği**, **GitHub Actions CI**, Sentry; **rehber:** VPS/Render, yönetilen DB + yedek, Vercel CI/CD, `.env` listesi, duman testi | `docs/DEPLOY_REHBERI.md`, `deploy/`, `.github/workflows/ci.yml` |
 
 ## Yapılmayanlar (dürüst liste)
@@ -313,3 +313,9 @@ Dokümanlar: [docs/ADIM_ADIM_ANLATIM.md](docs/ADIM_ADIM_ANLATIM.md) (sade anlat�
 | Vercel CI/CD | Yapılmadı (hesap açılmadı) | Vercel hesabı ve dış hizmete erişim gerekir. Kurulum adımları rehberde yazılı; onun yerine denenebilen GitHub Actions CI ve Docker/Nginx yayın örneği hazırlandı. |
 | Gerçek yayın (canlı sunucu, alan adı, SSL) | Yapılmadı | Kiralık sunucu, alan adı ve hesap gerekir; bu ortamda yok. Nginx ayarı `nginx -t` ve yerel vekil denemesiyle sınandı, canlıda denenmedi. |
 | Mobil uygulama (Expo, EAS Build) | Yapılmadı | Okul şartnamesine göre bu proje **web** projesidir; mobil uygulama Proje 2'dedir (EAS adımları orada yazılı). Web arayüzü mobil uyumlu (responsive) yapıldı. |
+
+## Hocanın şartnamesine uyum notları (son düzeltmeler)
+
+- **Ham SQL yok:** Migration dışında `$queryRaw` / `$executeRaw` kullanılmaz. İstatistik ve düşük stok listesi Prisma sorgusu + kodda hesapla yapılır.
+- **Tablo / Kart (Dual View):** Tüm liste ekranlarında geniş ekranda tablo, dar ekranda (768 px altı) kart görünür; sağ üstteki **Tablo / Kart** düğmesiyle elle değiştirilir (`web/src/components/ui/index.tsx` > `Table`). E2E: `web/e2e/gorunum.spec.ts`.
+- **Frontend "Package by Feature":** `web/src/features/<modül>/{components,hooks,services,types}`. `src/app/` sadece yönlendirme yapar (her `page.tsx` bir satırlık sarmalayıcı). Ortak bileşenler `src/components/ui/`.
