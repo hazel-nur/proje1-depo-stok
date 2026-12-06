@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes } from "react";
+import { Children, isValidElement, useEffect, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes } from "react";
 import { DURUM_ETIKET } from "@/lib/format";
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
@@ -125,15 +125,82 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
   );
 }
 
+type Gorunum = "auto" | "tablo" | "kart";
+
+// Çift görünüm: geniş ekranda tablo, dar ekranda kart. "Tablo / Kart" düğmesiyle elle değiştirilebilir.
+// Satırlar <tr><Td/>...</tr> olarak verilir; kart görünümü aynı satırlardan başlıklarla üretilir.
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
-  return (
+  const [gorunum, setGorunum] = useState<Gorunum>("auto");
+  const [genis, setGenis] = useState(true); // ekran genişse tablo, darsa kart
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const guncelle = () => setGenis(mq.matches);
+    guncelle();
+    mq.addEventListener("change", guncelle);
+    return () => mq.removeEventListener("change", guncelle);
+  }, []);
+  const gorunen: "tablo" | "kart" = gorunum === "auto" ? (genis ? "tablo" : "kart") : gorunum;
+  const satirlar = Children.toArray(children).filter(isValidElement) as ReactElement<{ children?: ReactNode }>[];
+
+  const tablo = (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
       <table className="min-w-full text-left text-sm">
         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-          <tr>{head.map((h) => <th key={h} className="whitespace-nowrap px-3 py-2.5 font-medium">{h}</th>)}</tr>
+          <tr>{head.map((h, i) => <th key={i} className="whitespace-nowrap px-3 py-2.5 font-medium">{h}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-slate-100">{children}</tbody>
       </table>
+    </div>
+  );
+
+  const kartlar = (
+    <div className="grid gap-3 sm:grid-cols-2" data-testid="kart-gorunumu">
+      {satirlar.map((tr, n) => {
+        const hucreler = Children.toArray(tr.props.children).filter(isValidElement) as ReactElement<{ children?: ReactNode }>[];
+        const veri = hucreler.filter((_, i) => head[i] !== "");
+        const aksiyon = hucreler.filter((_, i) => head[i] === "");
+        return (
+          <div key={tr.key ?? n} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <dl className="space-y-1.5 text-sm">
+              {veri.map((h, i) => (
+                <div key={i} className="flex justify-between gap-3">
+                  <dt className="shrink-0 text-xs uppercase tracking-wide text-slate-400">{head[hucreler.indexOf(h)]}</dt>
+                  <dd className="text-right text-slate-700">{h.props.children}</dd>
+                </div>
+              ))}
+            </dl>
+            {aksiyon.some((a) => a.props.children) && (
+              <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-3">{aksiyon.map((a, i) => <span key={i}>{a.props.children}</span>)}</div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const dugme = (g: Gorunum, etiket: string) => {
+    const aktif = gorunen === g; // elle seçilmediyse ekran genişliğine göre vurgulanır
+    return (
+      <button
+        type="button"
+        aria-pressed={aktif}
+        onClick={() => setGorunum(g)}
+        className={cx("px-3 py-1.5 text-xs font-medium", aktif ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50")}
+      >
+        {etiket}
+      </button>
+    );
+  };
+
+  return (
+    <div>
+      <div className="mb-2 flex justify-end">
+        <div className="inline-flex overflow-hidden rounded-lg border border-slate-300" role="group" aria-label="Görünüm">
+          {dugme("tablo", "Tablo")}
+          {dugme("kart", "Kart")}
+        </div>
+      </div>
+      {gorunen === "tablo" ? tablo : kartlar}
     </div>
   );
 }
