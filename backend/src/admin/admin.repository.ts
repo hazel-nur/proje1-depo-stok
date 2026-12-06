@@ -18,7 +18,7 @@ export class AdminRepository {
       transferSilinmis, satinAlmaSilinmis, sayimSilinmis,
       bekleyenTransfer, bekleyenSatinAlma, onayliSatinAlma, acikSayim,
       hareketToplam, hareketler7gun,
-      stokToplam, stokDegeri, dusukStok, sonHareketler,
+      stokToplam, urunler, sonHareketler,
     ] = await Promise.all([
       p.user.count({ where: aktif }),
       p.user.count({ where: silinmis }),
@@ -46,8 +46,7 @@ export class AdminRepository {
         _sum: { miktar: true },
       }),
       p.product.aggregate({ where: aktif, _sum: { stokMiktari: true } }),
-      p.$queryRaw<{ deger: number | null }[]>`SELECT COALESCE(SUM("stokMiktari" * "fiyat"), 0)::float8 AS deger FROM "Product" WHERE "deletedAt" IS NULL`,
-      p.$queryRaw<{ adet: bigint }[]>`SELECT COUNT(*) AS adet FROM "Product" WHERE "deletedAt" IS NULL AND "stokMiktari" < "minStokSeviyesi"`,
+      p.product.findMany({ where: aktif, select: { stokMiktari: true, fiyat: true, minStokSeviyesi: true } }),
       p.stockMovement.findMany({
         take: 8,
         orderBy: { createdAt: 'desc' },
@@ -68,8 +67,8 @@ export class AdminRepository {
       bekleyenTransfer, bekleyenSatinAlma, onayliSatinAlma, acikSayim,
       hareketToplam, hareketler7gun,
       toplamStokAdedi: stokToplam._sum.stokMiktari ?? 0,
-      toplamStokDegeri: stokDegeri[0]?.deger ?? 0,
-      dusukStokUrunSayisi: Number(dusukStok[0]?.adet ?? 0),
+      toplamStokDegeri: urunler.reduce((t, u) => t + u.stokMiktari * u.fiyat, 0),
+      dusukStokUrunSayisi: urunler.filter((u) => u.stokMiktari < u.minStokSeviyesi).length,
       sonHareketler,
     };
   }
