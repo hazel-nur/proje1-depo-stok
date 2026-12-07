@@ -318,42 +318,120 @@ Backend'de sadece 5xx (sunucu) hataları gönderilir. Açma adımları kök READ
 
 ---
 
-# Video akışı (kod okumadan, ~8-10 dakika)
+# Video akışı — yol haritasının 7 başlığı sırasıyla (~12-15 dakika)
 
-Amaç: Projeyi ekran üzerinden anlatmak. Hazırlık: backend ve web çalışıyor, `npm run seed` yapılmış.
+Hocanın sırası: **1 Discovery → 2 PRD → 3 Veritabanı/Mimari → 4 Backend → 5 Client → 6 Entegrasyon → 7 Deploy.**
+Videoda **bu sırayla** ilerle. Her başlıkta önce **GÖSTER** kısmını yap, sonra **SÖYLE** kısmını oku.
 
-### 1) Yapı (1 dk)
-- Klasörlere göster: `backend/` (mutfak), `web/` (salon), `docs/`, `docker-compose.yml`.
-- Söyle: "Backend NestJS, veritabanı PostgreSQL, ekran Next.js. Kod özelliğe göre klasörlenmiş: ürünler, depolar, transferler… hepsi kendi klasöründe."
-- `docs/erd.dbml` içeriğini dbdiagram.io'da aç, tabloları ve ilişkileri göster.
+**Hazırlık (kayıttan önce):**
+- Backend çalışıyor: `http://localhost:3000/api` açılıyor.
+- Web çalışıyor: `http://localhost:3100` açılıyor. `npm run seed` yapılmış.
+- VS Code'da proje klasörü açık. Tarayıcıda boş sekme hazır.
+- Kayıt: kamera sağ altta, en başta öğrenci numaranı göster.
 
-### 2) Swagger (2 dk)
-- Tarayıcıda `http://localhost:3000/api` (test için 3001).
-- "Bütün API'ler burada otomatik listeleniyor, gruplara ayrılmış."
-- `POST /auth/login` ile `admin@depo.com / Admin123!` gir → dönen `access_token`'ı kopyala → sağ üst **Authorize**'a yapıştır.
-- `GET /products` dene → liste gelir. Çıkıp bu kez token'sız dene → `401`.
-- `GET /warehouse-stocks/low` dene → düşük stoklu ürünler.
-- Hata biçimini göster: `{ error, code }`.
+---
 
-### 3) Admin Paneli (2 dk)
-- `http://localhost:3100` → Admin ile giriş.
-- Panel kartları: ürün, depo, stok değeri, düşük stok, bekleyen işler.
-- **Admin Paneli → İstatistikler**: rol dağılımı, son 7 gün hareketleri.
-- **Kullanıcılar**: yeni kullanıcı oluştur ("Depo Personeli"), listeden **rolünü değiştir**.
+### 1) Discovery (1-2 dk) — Sorun ne?
+**GÖSTER**
+- `docs/ADIM_ADIM_ANLATIM.md` dosyasını aç, "0. Proje ne işe yarıyor?" kısmını kaydır.
+- Web uygulamasında dört rolün menüsünü sırayla göster (Admin, Depo, Şube, Satın Alma). Bunun için çıkış yap, başka hesapla gir.
 
-### 4) Roller (2 dk)
-- Çıkış yap. `depo@depo.com / Depo123!` ile gir: menüde **Admin Paneli yok**, Tedarikçiler yok.
-- **Stok Hareketleri → + Giriş**: bir ürüne giriş yap, stok artar. Çıkışta fazla miktar yaz → "Yetersiz stok" hatası.
-- **Transferler → + Transfer talebi** aç (durum: Bekliyor). Depo Personeli'nde "Onayla" düğmesi **yok**.
-- Çıkış yap, `sube@depo.com / Sube123!` ile gir: **Transferler**'de talebi **Onayla** → **Stok Durumu**'nda stokun taştığını göster.
-- `satinalma@depo.com / Satin123!`: **Satın Alma → + Yeni talep** oluştur; onaylama düğmesi yok. Şube Yöneticisi onaylar, Depo Personeli **Teslim al** der, stok kendiliğinden artar.
-- İstersen **Sayımlar**: sayım oluştur, farkı göster (gerçek − beklenen), Şube Yöneticisi "Uygula" der.
+**SÖYLE**
+- "Şirketlerde stok Excel'de tutuluyor, transfer sözlü isteniyor, sayım hata yapıyor."
+- "Dört kullanıcı tipi var: Depo Personeli, Satın Alma, Şube Yöneticisi, Admin. Herkesin işi farklı."
+- "Rakip olarak hazır stok programları var ama küçük işletme için pahalı ve karmaşık. Bu proje basit ve role göre sade."
+- "Fizibilite: ücretsiz araçlarla (NestJS, PostgreSQL, Next.js) yapılabiliyor."
 
-### 5) Soft / Hard delete (2 dk)
-- Admin (veya Şube Yöneticisi) ile **Kategoriler** ya da **Ürünler**'de bir kaydı **Sil**: listeden kaybolur ("soft delete: veri silinmedi, işaretlendi").
-- Admin ile **Admin Paneli → Silinenler**: kayıt orada. **Geri al** → listeye döner.
-- Tekrar sil, **Kalıcı sil** → "bu geri alınamaz" uyarısı → kayıt tamamen gider (hard delete).
-- Şube Yöneticisi'nin "Silinenler" sayfasını göremediğini ve Swagger'da `GET /products/deleted`'in `403` verdiğini göster.
+### 2) PRD (2 dk) — MVP, roller, ekran taslakları
+**GÖSTER**
+- `README.md` içindeki **rol tablosunu** göster.
+- `docs/wireframes` klasörünü aç. 6 SVG dosyasını tarayıcıda sırayla aç: `01-giris` → `02-dashboard` → `03-urun-listesi` → `04-transfer-talebi` → `05-transfer-onay` → `06-admin-silinenler`.
+- İstersen Figma dosyasını da aç: https://www.figma.com/design/1I5FpjT66dADj5BeeuyACu
+- `docs/WIREFRAME.md` dosyasını kısaca kaydır.
+
+**SÖYLE**
+- "MVP yani ilk sürüm: ürün, depo, stok hareketi, transfer, satın alma ve sayım."
+- "Rol tablosu: kim neyi yapabilir. Silinen veriyi kalıcı silmek sadece Admin."
+- "Önce ekranları kâğıt taslak gibi çizdim, sonra kodladım. Bunlar wireframe. Figma'ya da aktardım."
+- "Teknoloji: backend NestJS, veritabanı PostgreSQL, ekran Next.js."
+
+### 3) Veritabanı ve Mimari (2-3 dk) — ERD, katmanlar
+**GÖSTER**
+- `docs/erd.dbml` içeriğini kopyala, dbdiagram.io'ya yapıştır, çizimi göster.
+- VS Code'da `backend/src` klasörlerini aç-kapat (içine girip kod okuma): products, warehouses, transfers...
+- Bir özellik klasöründe `controller`, `service`, `repository`, `dto` dosya **adlarını** göster.
+- `web/src/features/products` klasörünü aç: components, hooks, services, types.
+
+**SÖYLE**
+- "Bir kategori çok ürün içerir; bir ürün birçok depoda stokta olabilir. Çizgiler bu ilişkiler."
+- "Kodu özelliğe göre klasörledim: ürünler kendi klasöründe, transferler kendi klasöründe."
+- "Her klasörde dört parça var: Controller kapı, Service kurallar, Repository veritabanı, DTO gelen verinin şekli."
+- "Ekran tarafı da özelliğe göre klasörlü: `features` klasöründe her modülün kendi components, hooks, services, types klasörü var."
+- "Bu projede dosya yükleme yok, o yüzden S3 kullanmadım."
+
+### 4) Backend (3 dk) — Swagger, JWT, roller, testler
+**GÖSTER**
+- Tarayıcıda `http://localhost:3000/api` aç. `POST /auth/login` ile `admin@depo.com / Admin123!` gir → dönen `access_token`'ı kopyala → sağ üst **Authorize**'a yapıştır.
+- `GET /products` dene → liste gelir. Token'sız dene → `401`.
+- `depo@depo.com / Depo123!` ile giriş yap, `GET /products/deleted` dene → `403`.
+- Hata cevabını göster: `{ error, code }`.
+- Terminalde: `cd backend`, `npm test` (yeşil sonucu bekle, 33 test).
+
+**SÖYLE**
+- "Giriş yapınca JWT adı verilen dijital bilet alıyorum. Bilet yoksa 401."
+- "Bilet var ama rol yetmiyorsa 403."
+- "Bütün hatalar aynı biçimde: error ve code."
+- "Stok sadece hareketle değişiyor, işlem ya tamamen olur ya hiç olmaz."
+- "Silme iki türlü: soft işaretler, hard kalıcı siler ve sadece Admin."
+- "Kodda ham SQL yok; bütün veritabanı işleri ORM (Prisma) ile yapılıyor."
+- "33 test çalıştı ve geçti."
+
+### 5) Client (3-4 dk) — Arayüz, Admin paneli, rol bazlı ekran
+**GÖSTER**
+- `http://localhost:3100` → Admin ile giriş. Menüyü göster.
+- **Panel:** özet kartlar (ürün, depo, düşük stok, bekleyen iş).
+- **Admin Paneli → İstatistikler** ve **Kullanıcılar** (yeni kullanıcı oluştur, rolünü değiştir).
+- **Ürünler** listesinde sağ üstteki **Tablo / Kart** düğmesine bas: görünüm değişir. Dar ekranda kendiliğinden kart olur.
+- Tarayıcı penceresini daralt, taşma olmadığını göster.
+- Çıkış yap, `depo@depo.com / Depo123!` ile gir: menüde **Admin Paneli yok**, Tedarikçiler yok.
+- **Stok Hareketleri → + Giriş**: stok artar. Fazla çıkışta "Yetersiz stok" hatası.
+- **Transferler → + Transfer talebi** aç (Bekliyor). Depo Personeli'nde "Onayla" düğmesi **yok**.
+- Çıkış yap, `sube@depo.com / Sube123!` ile gir: talebi **Onayla** → **Stok Durumu**'nda stokun taştığını göster.
+- (İstersen) `satinalma@depo.com / Satin123!`: **Satın Alma → + Yeni talep**; onay düğmesi yok.
+- **Soft / Hard delete:** Admin ile **Kategoriler**'de bir kaydı **Sil** → listeden kaybolur. **Admin Paneli → Silinenler** → **Geri al**. Tekrar sil → **Kalıcı sil** → "geri alınamaz" uyarısı → kayıt gider. Şube Yöneticisi "Silinenler"i göremez.
+
+**SÖYLE**
+- "Menüde herkes sadece kendi yetkisinin olduğu sayfayı görür."
+- "Geniş ekranda tablo, dar ekranda kart görünüyor. İstersem Tablo / Kart düğmesiyle kendim değiştiriyorum."
+- "Pencereyi küçültünce düzen bozulmuyor."
+- "Veri çekmek için React Query kullandım; liste önbellekte tutulduğu için hızlı."
+- "Soft delete: veri silinmedi, işaretlendi. Hard delete: kalıcı silme, sadece Admin."
+
+### 6) Entegrasyon (2 dk) — Hız sınırı, CORS, uçtan uca test
+**GÖSTER**
+- Swagger'da `POST /auth/login`'i yanlış şifreyle arka arkaya çalıştır → `429`.
+- Terminalde: `cd web`, `npm run test:e2e` (tarayıcı kendi kendine açılıp tıklar, 12 test).
+- Terminalde: `cd backend`, `npm run test:e2e` (arka uç uçtan uca testi).
+
+**SÖYLE**
+- "Hız sınırı: kısa sürede çok deneme yapılırsa sistem 429 der. Şifre denemeye karşı koruma."
+- "CORS: sadece benim web adresimin API'yi çağırmasına izin veriyor."
+- "Token tarayıcıda değil httpOnly cookie'de; web sunucusu araya girip (proxy) backend'e iletiyor."
+- "Bu test robotu giriş yapıp tıklıyor ve sonuçları kontrol ediyor."
+
+### 7) Deploy (1-2 dk) — Docker, Nginx, CI, rehber
+**GÖSTER** (sadece dosya adı ve içeriğe göz at, kod okuma)
+- GitHub'da aç: `docker-compose.prod.yml`, `deploy/nginx/default.conf`, `.github/workflows/ci.yml`, `docs/DEPLOY_REHBERI.md`.
+- GitHub'da **Actions** sekmesini göster.
+- `backend/src/shared/sentry.ts` dosya adını göster.
+
+**SÖYLE**
+- "Yayın için dosyalar hazır: Docker, Nginx ve otomatik test (CI)."
+- "Gerçek sunucuya yayın yapmadım. Docker imajını da bilgisayarımda build etmedim, çünkü Docker Desktop kurulamadı."
+- "Sentry hata takip aracı; ayar anahtarı yoksa kapalı duruyor."
+- "DEPLOY_REHBERI.md adım adım yayınlamayı anlatıyor."
+
+---
 
 ### Kapanış cümlesi
-"Rol kontrolü hem ekranda hem asıl olarak backend'de var; stok sadece hareketle değişiyor ve işlemler transaction içinde yapıldığı için tutarsızlık oluşmuyor."
+"Rol kontrolü hem ekranda hem asıl olarak backend'de var; stok sadece hareketle değişiyor ve işlemler transaction içinde yapıldığı için tutarsızlık oluşmuyor. Yayına alma dosyaları hazır ama canlıya çıkmadım."
