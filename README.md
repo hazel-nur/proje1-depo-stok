@@ -289,7 +289,7 @@ deploy/nginx/      default.conf (ters vekil + SSL örneği)
 docker-compose.yml, docker-compose.prod.yml
 ```
 
-Dokümanlar: [docs/ADIM_ADIM_ANLATIM.md](docs/ADIM_ADIM_ANLATIM.md) (sade anlatım + video akışı), [docs/WIREFRAME.md](docs/WIREFRAME.md) (ekran taslakları + kullanıcı akışı), [docs/DEPLOY_REHBERI.md](docs/DEPLOY_REHBERI.md) (VPS/Render + Nginx/SSL, yönetilen PostgreSQL + yedek, Vercel CI/CD, üretim `.env` listesi, duman testi), [docs/erd.dbml](docs/erd.dbml) (ER diyagramı, dbdiagram.io).
+Dokümanlar: [docs/ADIM_ADIM_ANLATIM.md](docs/ADIM_ADIM_ANLATIM.md) (sade anlatım), [docs/WIREFRAME.md](docs/WIREFRAME.md) (ekran taslakları + kullanıcı akışı), [docs/DEPLOY_REHBERI.md](docs/DEPLOY_REHBERI.md) (VPS/Render + Nginx/SSL, yönetilen PostgreSQL + yedek, Vercel CI/CD, üretim `.env` listesi, duman testi), [docs/erd.dbml](docs/erd.dbml) (ER diyagramı, dbdiagram.io).
 
 ## Hocanın 7 başlığı ile eşleme
 

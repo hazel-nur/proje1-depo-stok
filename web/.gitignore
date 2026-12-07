@@ -44,3 +44,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# Next.js yapay zeka kural dosyası (next dev yeniden üretir)
+AGENTS.md
